@@ -125,9 +125,12 @@ def _skill_ref(skill: v20260710.SkillRequest, homes: Sequence[PurePath]) -> Skil
         if not root:
             return "outside_home"
         return SkillWorkspaceRef(root=root, skill_file=rel)
-    if not any(file.path == "SKILL.md" for file in skill.files):
+    manifest = next(
+        (file.path for file in skill.files if file.path.lower() == "skill.md"), None
+    )
+    if manifest is None:
         return "no_skill_md"
-    return SkillWorkspaceRef(root=rel, skill_file=f"{rel}/SKILL.md")
+    return SkillWorkspaceRef(root=rel, skill_file=f"{rel}/{manifest}")
 
 
 def plan_upload(request: v20260710.ScanRequest, homes: Sequence[PurePath]) -> _Plan:
